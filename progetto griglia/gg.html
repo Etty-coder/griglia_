@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Griglia</title>
+  <style>
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(100, 10px);
+    }
+
+    .cell {
+      width: 10px;
+      height: 10px;
+      background: #ddd;
+      border: 1px solid #fff;
+    }
+
+    .cell:hover {
+      background: #bbb;
+    }
+
+    #admin {
+      margin-top: 20px;
+    }
+
+    .admin-item {
+      margin: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Griglia</h2>
+
+<div class="grid" id="grid"></div>
+
+<h3>Admin Panel</h3>
+<div id="admin"></div>
+
+<script>
+const grid = document.getElementById("grid");
+const adminDiv = document.getElementById("admin");
+const password = prompt("Password admin:");
+
+if (password !== "12345678910") {
+  adminDiv.style.display = "none";
+}
+
+let saved = JSON.parse(localStorage.getItem("cells")) || {};
+
+// CREA GRIGLIA
+for (let i = 0; i < 1000; i++) {
+  const cell = document.createElement("div");
+  cell.className = "cell";
+
+  // mostra solo se approvata
+  if (saved[i] && saved[i].approved) {
+    cell.style.backgroundImage = `url(${saved[i].url})`;
+    cell.style.backgroundSize = "cover";
+  }
+
+  cell.onclick = () => {
+    if (saved[i]) {
+      alert("Casella già usata!");
+      return;
+    }
+
+   const pay = confirm("Pagare 1 CHF per questa casella?");
+
+if (!pay) return;
+
+const url = prompt("Metti link immagine:");
+    
+     if (url) {
+      saved[i] = {
+        url: url,
+        approved: false
+      };
+
+      localStorage.setItem("cells", JSON.stringify(saved));
+      alert("Immagine inviata! In attesa di approvazione.");
+      location.reload();
+    }
+  };
+
+  grid.appendChild(cell);
+}
+
+// ADMIN PANEL
+function loadAdmin() {
+  adminDiv.innerHTML = "";
+
+  for (let key in saved) {
+    if (!saved[key].approved) {
+      const div = document.createElement("div");
+      div.className = "admin-item";
+
+      const img = document.createElement("img");
+      img.src = saved[key].url;
+      img.width = 50;
+
+      const approveBtn = document.createElement("button");
+      approveBtn.innerText = "Approva";
+
+      approveBtn.onclick = () => {
+        saved[key].approved = true;
+        localStorage.setItem("cells", JSON.stringify(saved));
+        location.reload();
+      };
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.innerText = "Elimina";
+
+      deleteBtn.onclick = () => {
+        delete saved[key];
+        localStorage.setItem("cells", JSON.stringify(saved));
+        location.reload();
+      };
+
+      div.appendChild(img);
+      div.appendChild(approveBtn);
+      div.appendChild(deleteBtn);
+
+      adminDiv.appendChild(div);
+    }
+  }
+}
+
+loadAdmin();
+</script>
+
+</body>
+</html>
